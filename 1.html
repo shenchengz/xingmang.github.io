@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星芒成长小助手</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 24px;
+            padding: 15px;
+            background-color: #e3f2fd;
+            border-radius: 8px;
+        }
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 15px;
+            border-left: 4px solid #1976d2;
+            padding-left: 10px;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .form-item {
+            flex: 1;
+            min-width: 250px;
+        }
+        .form-item label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        .form-item input, .form-item select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .module {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .module h2 {
+            color: #d32f2f;
+            margin-bottom: 15px;
+            font-size: 18px;
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .question {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px dashed #eee;
+        }
+        .question p {
+            margin-bottom: 8px;
+            color: #2d3436;
+            line-height: 1.6;
+        }
+        .score-options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .score-options label {
+            cursor: pointer;
+        }
+        /* 图片样式 */
+        .q-img {
+            margin: 10px 0;
+        }
+        .q-img img {
+            width: 220px;
+            height: auto;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 5px;
+            background: #fafafa;
+        }
+        .img-desc {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .result-box {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .result-box h2 {
+            color: #388e3c;
+            margin-bottom: 20px;
+        }
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .result-table th, .result-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        .result-table th {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        .btn {
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .btn:hover {
+            background-color: #1565c0;
+        }
+        .tip {
+            color: #757575;
+            font-size: 12px;
+            margin-top: 5px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">星芒成长小助手</h1>
+
+    <!-- 儿童基本信息 -->
+    <div class="info-box">
+        <h3>儿童基本信息</h3>
+        <div class="form-row">
+            <div class="form-item">
+                <label>姓名</label>
+                <input type="text" id="name">
+            </div>
+            <div class="form-item">
+                <label>年龄</label>
+                <input type="text" id="age">
+            </div>
+            <div class="form-item">
+                <label>障碍类型</label>
+                <select id="disability">
+                    <option value="">请选择</option>
+                    <option value="自闭症谱系障碍">自闭症谱系障碍</option>
+                    <option value="智力障碍">智力障碍</option>
+                    <option value="语言发育迟缓">语言发育迟缓</option>
+                    <option value="运动发育迟缓">运动发育迟缓</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-item">
+                <label>评估日期</label>
+                <input type="date" id="date">
+            </div>
+            <div class="form-item">
+                <label>评估者</label>
+                <input type="text" id="assessor">
+            </div>
+        </div>
+    </div>
+
+    <!-- 评估模块 -->
+    <form id="assessForm">
+        <!-- 一、感知运动能力（图片题：第3题、第6题 → 2张） -->
+        <div class="module">
+            <h2>一、感知运动能力（共6题，0-12分）</h2>
+            <div class="question">
+                <p>1. 能独立完成原地双脚跳跃（10次以上），动作协调无明显失衡</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q1" value="0"> 0分：无法完成</label>
+                    <label><input type="radio" name="q1" value="1"> 1分：部分完成/需辅助</label>
+                    <label><input type="radio" name="q1" value="2"> 2分：独立完成</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>2. 能模仿做出“举手、弯腰、踢腿”3种不同肢体动作</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q2" value="0"> 0分</label>
+                    <label><input type="radio" name="q2" value="1"> 1分</label>
+                    <label><input type="radio" name="q2" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片1：形状指认 -->
+            <div class="question">
+                <p>3. 能正确指认圆形、方形、三角形基础形状</p>
+                <div class="q-img">
+                    <img src="3.jpg" alt="几何形状">
+                    <div class="img-desc">图示：圆形、正方形、三角形</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q3" value="0"> 0分</label>
+                    <label><input type="radio" name="q3" value="1"> 1分</label>
+                    <label><input type="radio" name="q3" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>4. 能双手配合串珠子，连续完成5颗</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q4" value="0"> 0分</label>
+                    <label><input type="radio" name="q4" value="1"> 1分</label>
+                    <label><input type="radio" name="q4" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>5. 能在直线上行走5步以上，无明显偏离</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q5" value="0"> 0分</label>
+                    <label><input type="radio" name="q5" value="1"> 1分</label>
+                    <label><input type="radio" name="q5" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片2：精细动作 -->
+            <div class="question">
+                <p>6. 能独立完成翻书、握笔涂鸦等精细动作</p>
+                <div class="q-img">
+                    <img src="6.jpg" alt="握笔涂鸦">
+                    <div class="img-desc">图示：儿童握笔涂鸦动作</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q6" value="0"> 0分</label>
+                    <label><input type="radio" name="q6" value="1"> 1分</label>
+                    <label><input type="radio" name="q6" value="2"> 2分</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 二、认知理解能力（图片题：8、11、新增第7题 → 3张） -->
+        <div class="module">
+            <h2>二、认知理解能力（共7题，0-14分）</h2>
+            <!-- 图片3：身体部位指认（补齐第10张图片之一） -->
+            <div class="question">
+                <p>7. 能正确指认5个以上身体部位</p>
+                <div class="q-img">
+                    <img src="7.jpg" alt="人体部位">
+                    <div class="img-desc">图示：头部、手脚等身体部位</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q7" value="0"> 0分</label>
+                    <label><input type="radio" name="q7" value="1"> 1分</label>
+                    <label><input type="radio" name="q7" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片4：日常用品识别 -->
+            <div class="question">
+                <p>8. 能识别喝水、吃饭等日常用品用途</p>
+                <div class="q-img">
+                    <img src="8.jpg" alt="水杯">
+                    <div class="img-desc">图示：水杯（饮水用具）</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q8" value="0"> 0分</label>
+                    <label><input type="radio" name="q8" value="1"> 1分</label>
+                    <label><input type="radio" name="q8" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>9. 能理解并执行“上面/下面/里面”方位指令</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q9" value="0"> 0分</label>
+                    <label><input type="radio" name="q9" value="1"> 1分</label>
+                    <label><input type="radio" name="q9" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>10. 能按颜色/形状对物品进行简单分类</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q10" value="0"> 0分</label>
+                    <label><input type="radio" name="q10" value="1"> 1分</label>
+                    <label><input type="radio" name="q10" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片5：大小对比 -->
+            <div class="question">
+                <p>11. 能区分大小、多少基础概念</p>
+                <div class="q-img">
+                    <img src="11.jpg" alt="大小物品对比">
+                    <div class="img-desc">图示：物品大小对比</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q11" value="0"> 0分</label>
+                    <label><input type="radio" name="q11" value="1"> 1分</label>
+                    <label><input type="radio" name="q11" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>12. 能回忆简单物品名称</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q12" value="0"> 0分</label>
+                    <label><input type="radio" name="q12" value="1"> 1分</label>
+                    <label><input type="radio" name="q12" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>13. 能理解简单对比概念</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q13" value="0"> 0分</label>
+                    <label><input type="radio" name="q13" value="1"> 1分</label>
+                    <label><input type="radio" name="q13" value="2"> 2分</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 三、语言沟通能力（图片题：15、18 → 2张） -->
+        <div class="module">
+            <h2>三、语言沟通能力（共6题，0-12分）</h2>
+            <div class="question">
+                <p>14. 能主动表达要/不要的需求</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q14" value="0"> 0分</label>
+                    <label><input type="radio" name="q14" value="1"> 1分</label>
+                    <label><input type="radio" name="q14" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片6：物品命名 -->
+            <div class="question">
+                <p>15. 能说出常见物品名称</p>
+                <div class="q-img">
+                    <img src="15.jpg" alt="常见物品">
+                    <div class="img-desc">图示：苹果、汽车、小猫</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q15" value="0"> 0分</label>
+                    <label><input type="radio" name="q15" value="1"> 1分</label>
+                    <label><input type="radio" name="q15" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>16. 能回应简单问句</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q16" value="0"> 0分</label>
+                    <label><input type="radio" name="q16" value="1"> 1分</label>
+                    <label><input type="radio" name="q16" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>17. 能模仿3-5字短语</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q17" value="0"> 0分</label>
+                    <label><input type="radio" name="q17" value="1"> 1分</label>
+                    <label><input type="radio" name="q17" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片7：情绪识别 -->
+            <div class="question">
+                <p>18. 能识别开心/难过等基础情绪</p>
+                <div class="q-img">
+                    <img src="18.jpg" alt="情绪表情">
+                    <div class="img-desc">图示：开心、难过表情</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q18" value="0"> 0分</label>
+                    <label><input type="radio" name="q18" value="1"> 1分</label>
+                    <label><input type="radio" name="q18" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>19. 能进行简单轮流对话</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q19" value="0"> 0分</label>
+                    <label><input type="radio" name="q19" value="1"> 1分</label>
+                    <label><input type="radio" name="q19" value="2"> 2分</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 四、社会适应能力（图片题：21、24 → 2张） -->
+        <div class="module">
+            <h2>四、社会适应能力（共5题，0-10分）</h2>
+            <div class="question">
+                <p>20. 能安静等待3分钟以上</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q20" value="0"> 0分</label>
+                    <label><input type="radio" name="q20" value="1"> 1分</label>
+                    <label><input type="radio" name="q20" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片8：分享玩具 -->
+            <div class="question">
+                <p>21. 能与同伴分享玩具</p>
+                <div class="q-img">
+                    <img src="21.jpg" alt="分享玩具">
+                    <div class="img-desc">图示：小朋友分享玩具</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q21" value="0"> 0分</label>
+                    <label><input type="radio" name="q21" value="1"> 1分</label>
+                    <label><input type="radio" name="q21" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>22. 能遵守课堂简单规则</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q22" value="0"> 0分</label>
+                    <label><input type="radio" name="q22" value="1"> 1分</label>
+                    <label><input type="radio" name="q22" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>23. 能识别并回避危险场景</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q23" value="0"> 0分</label>
+                    <label><input type="radio" name="q23" value="1"> 1分</label>
+                    <label><input type="radio" name="q23" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片9：社交手势 -->
+            <div class="question">
+                <p>24. 能做出打招呼、再见社交手势</p>
+                <div class="q-img">
+                    <img src="24.jpg" alt="挥手再见">
+                    <div class="img-desc">图示：挥手打招呼/再见</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q24" value="0"> 0分</label>
+                    <label><input type="radio" name="q24" value="1"> 1分</label>
+                    <label><input type="radio" name="q24" value="2"> 2分</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 五、生活自理能力（图片题：27 → 第10张图片） -->
+        <div class="module">
+            <h2>五、生活自理能力（共6题，0-12分）</h2>
+            <div class="question">
+                <p>25. 能独立完成洗手、擦手</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q25" value="0"> 0分</label>
+                    <label><input type="radio" name="q25" value="1"> 1分</label>
+                    <label><input type="radio" name="q25" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>26. 能独立用勺子吃饭，基本不洒漏</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q26" value="0"> 0分</label>
+                    <label><input type="radio" name="q26" value="1"> 1分</label>
+                    <label><input type="radio" name="q26" value="2"> 2分</label>
+                </div>
+            </div>
+            <!-- 图片10：穿脱衣物（凑齐10张图片完成） -->
+            <div class="question">
+                <p>27. 能按顺序穿脱外套</p>
+                <div class="q-img">
+                    <img src="27.jpg" alt="穿外套">
+                    <div class="img-desc">图示：儿童穿脱外套</div>
+                </div>
+                <div class="score-options">
+                    <label><input type="radio" name="q27" value="0"> 0分</label>
+                    <label><input type="radio" name="q27" value="1"> 1分</label>
+                    <label><input type="radio" name="q27" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>28. 能自主如厕并完成清洁</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q28" value="0"> 0分</label>
+                    <label><input type="radio" name="q28" value="1"> 1分</label>
+                    <label><input type="radio" name="q28" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>29. 能整理自己的物品</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q29" value="0"> 0分</label>
+                    <label><input type="radio" name="q29" value="1"> 1分</label>
+                    <label><input type="radio" name="q29" value="2"> 2分</label>
+                </div>
+            </div>
+            <div class="question">
+                <p>30. 能正确使用自己的个人物品</p>
+                <div class="score-options">
+                    <label><input type="radio" name="q30" value="0"> 0分</label>
+                    <label><input type="radio" name="q30" value="1"> 1分</label>
+                    <label><input type="radio" name="q30" value="2"> 2分</label>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- 功能按钮 -->
+    <div style="text-align: center; margin: 30px 0;">
+        <button class="btn" onclick="calculateScore()">计算评估结果</button>
+        <button class="btn" onclick="window.print()">打印评估表</button>
+    </div>
+
+    <!-- 结果展示区域 -->
+    <div class="result-box" id="result" style="display: none;">
+        <h2>评估结果报告</h2>
+        <table class="result-table">
+            <tr>
+                <th>评估维度</th>
+                <th>得分</th>
+                <th>满分</th>
+                <th>能力水平</th>
+            </tr>
+            <tr>
+                <td>感知运动能力</td>
+                <td id="sportScore">0</td>
+                <td>12</td>
+                <td id="sportLevel">-</td>
+            </tr>
+            <tr>
+                <td>认知理解能力</td>
+                <td id="cognitiveScore">0</td>
+                <td>14</td>
+                <td id="cognitiveLevel">-</td>
+            </tr>
+            <tr>
+                <td>语言沟通能力</td>
+                <td id="languageScore">0</td>
+                <td>12</td>
+                <td id="languageLevel">-</td>
+            </tr>
+            <tr>
+                <td>社会适应能力</td>
+                <td id="socialScore">0</td>
+                <td>10</td>
+                <td id="socialLevel">-</td>
+            </tr>
+            <tr>
+                <td>生活自理能力</td>
+                <td id="selfCareScore">0</td>
+                <td>12</td>
+                <td id="selfCareLevel">-</td>
+            </tr>
+            <tr style="font-weight: bold; background-color: #e3f2fd;">
+                <td>总分</td>
+                <td id="totalScore">0</td>
+                <td>60</td>
+                <td id="totalLevel">-</td>
+            </tr>
+        </table>
+        <p class="tip">评分标准：0分=无法完成，1分=部分完成/需辅助，2分=独立完成</p>
+        <p class="tip">能力水平：总分≥50=优秀，40-49=良好，30-39=中等，20-29=较弱，＜20=需重点干预</p>
+    </div>
+
+    <script>
+        function calculateScore() {
+            let total = 0;
+            let sport = 0, cognitive = 0, language = 0, social = 0, selfCare = 0;
+
+            // 感知运动 6题
+            for(let i=1; i<=6; i++) {
+                let val = document.querySelector(`input[name="q${i}"]:checked`);
+                sport += val ? parseInt(val.value) : 0;
+            }
+            // 认知理解 7题
+            for(let i=7; i<=13; i++) {
+                let val = document.querySelector(`input[name="q${i}"]:checked`);
+                cognitive += val ? parseInt(val.value) : 0;
+            }
+            // 语言沟通 6题
+            for(let i=14; i<=19; i++) {
+                let val = document.querySelector(`input[name="q${i}"]:checked`);
+                language += val ? parseInt(val.value) : 0;
+            }
+            // 社会适应 5题
+            for(let i=20; i<=24; i++) {
+                let val = document.querySelector(`input[name="q${i}"]:checked`);
+                social += val ? parseInt(val.value) : 0;
+            }
+            // 生活自理 6题
+            for(let i=25; i<=30; i++) {
+                let val = document.querySelector(`input[name="q${i}"]:checked`);
+                selfCare += val ? parseInt(val.value) : 0;
+            }
+
+            total = sport + cognitive + language + social + selfCare;
+
+            // 渲染分数
+            document.getElementById('sportScore').innerText = sport;
+            document.getElementById('cognitiveScore').innerText = cognitive;
+            document.getElementById('languageScore').innerText = language;
+            document.getElementById('socialScore').innerText = social;
+            document.getElementById('selfCareScore').innerText = selfCare;
+            document.getElementById('totalScore').innerText = total;
+
+            // 判定等级
+            document.getElementById('sportLevel').innerText = getLevel(sport, 12);
+            document.getElementById('cognitiveLevel').innerText = getLevel(cognitive, 14);
+            document.getElementById('languageLevel').innerText = getLevel(language, 12);
+            document.getElementById('socialLevel').innerText = getLevel(social, 10);
+            document.getElementById('selfCareLevel').innerText = getLevel(selfCare, 12);
+            document.getElementById('totalLevel').innerText = getTotalLevel(total);
+
+            document.getElementById('result').style.display = 'block';
+        }
+
+        // 单项能力等级计算
+        function getLevel(score, full) {
+            let rate = score / full;
+            if(rate >= 0.9) return '优秀';
+            if(rate >= 0.75) return '良好';
+            if(rate >= 0.6) return '中等';
+            if(rate >= 0.4) return '较弱';
+            return '需干预';
+        }
+
+        // 总分等级
+        function getTotalLevel(score) {
+            if(score >= 50) return '优秀';
+            if(score >= 40) return '良好';
+            if(score >= 30) return '中等';
+            if(score >= 20) return '较弱';
+            return '需重点干预';
+        }
+    </script>
+</body>
+</html>
